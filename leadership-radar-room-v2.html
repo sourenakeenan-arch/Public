@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رادار جمعی اتاق</title>
+<style>
+:root{--bg:#EEF1F6;--card:#fff;--ink:#12233F;--mut:#4A5A75;--gold:#C98A12;--goldf:rgba(224,169,59,.30);--line:#CBD4E3;--ring:#B8C3D6;--navy:#0F1E36;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1628;--card:#15264A;--ink:#EEF1F6;--mut:#AEBBD2;--gold:#E0A93B;--line:#2B4069;--ring:#3A5280}}
+:root[data-theme="dark"]{--bg:#0B1628;--card:#15264A;--ink:#EEF1F6;--mut:#AEBBD2;--gold:#E0A93B;--line:#2B4069;--ring:#3A5280}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Tahoma,Arial,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(22px,3.2vw,36px)}
+h1 span{color:var(--gold)}
+.n{font-size:clamp(18px,2.4vw,28px);color:var(--mut)}
+.n b{color:var(--gold);font-size:1.5em}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:0 20px 16px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+svg{width:100%;height:auto;display:block;max-height:78vh}
+.ax{padding:10px 0;border-top:1px solid var(--line)}
+.ax:first-of-type{border-top:0}
+.ax .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ax .h b{font-size:clamp(17px,1.9vw,24px)}
+.ax .h span{color:var(--gold);font-weight:700;font-size:clamp(20px,2.4vw,32px)}
+.track{position:relative;height:12px;border-radius:12px;background:var(--line);margin-top:6px}
+.range{position:absolute;top:0;height:100%;border-radius:12px;background:var(--goldf)}
+.avg{position:absolute;top:-3px;width:6px;height:18px;border-radius:3px;background:var(--gold);transform:translateX(50%)}
+.small{color:var(--mut);font-size:14px}
+.arch{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.arch .bar{grid-column:1/3;height:10px;border-radius:10px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.arch .bar i{display:block;height:100%;background:var(--gold)}
+.insight{font-size:clamp(17px,1.9vw,24px);line-height:1.8;margin:0}
+.ent{padding:0 20px 24px}
+.ent .card{display:grid;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text]{flex:1 1 280px;font:inherit;font-size:20px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);direction:ltr;text-align:center;letter-spacing:.08em}
+.btn{background:var(--gold);color:#0F1E36;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;min-height:46px}
+.btn.g{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.err{color:#C0392B;min-height:1.4em;margin:0}
+.list{display:flex;gap:6px;flex-wrap:wrap}
+.list span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:2px 10px;font-size:13px;direction:ltr}
+body.show .ent{display:none}
+body.show .main{padding-top:4px}
+</style>
+</head>
+<body>
+<div class="top"><h1>رادار جمعیِ <span>اتاق</span></h1><div class="n">تعداد شرکت‌کنندگان: <b id="cnt">۰</b></div>
+<div class="row"><button class="btn g" id="theme">پرده‌ی تیره</button><button class="btn" id="mode">حالت نمایش</button></div></div>
+
+<div class="main">
+<div class="card"><svg id="rad" viewBox="0 0 400 400" role="img" aria-label="رادار جمعی اتاق"></svg><p class="small" id="note" style="text-align:center;margin:4px 0 0">خط‌های نازک: هر نفر · خط ضخیم: میانگین اتاق</p></div>
+<div style="display:grid;gap:16px">
+<div class="card" id="axes"></div>
+<div class="card"><p class="small" style="margin:0 0 6px">چهره‌ی رهبری (محور بالاترین نمره‌ی هر نفر)</p><div class="arch" id="arch"></div></div>
+<div class="card"><p class="insight" id="ins">هنوز داده‌ای وارد نشده است.</p></div>
+</div></div>
+
+<div class="ent"><div class="card">
+<label for="inp" class="small">برای هر نفر چهار جمع محور را با فاصله بنویسید (۶ تا ۳۰)، به ترتیب: درون · اعتماد و توسعه · سبک و اجرا · آوانگارد. بعد Enter.</label>
+<div class="row"><input type="text" id="inp" inputmode="numeric" autocomplete="off" placeholder="18 12 20 9"><button class="btn" id="add">افزودن</button><button class="btn g" id="undo">برگرداندن آخرین</button><button class="btn g" id="clr">پاک کردن همه</button></div>
+<p class="err" id="err" role="alert"></p>
+<div class="list" id="list"></div>
+</div></div>
+
+<script>
+const NM=['درون','اعتماد و توسعه','سبک و اجرا','آوانگارد'],AR=['لنگرِ آرام','سازنده‌ی آدم‌ها','معمارِ نتیجه','پیش‌قراول'];
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const KEY='room-radar-v1';let D=[];try{D=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function draw(){
+const svg=$('rad');svg.textContent='';const C=200,R=140;
+const pt=(i,v)=>{const a=(-90+i*90)*Math.PI/180;return [C+R*v/30*Math.cos(a),C+R*v/30*Math.sin(a)]};
+const mk=(tag,at,txt)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e};
+const poly=v=>v.map((x,i)=>pt(i,x).join(',')).join(' ');
+[6,12,18,24,30].forEach(r=>mk('polygon',{points:poly([r,r,r,r]),fill:'none',stroke:css('--ring'),'stroke-width':r==30?2:1}));
+mk('polygon',{points:poly([22,22,22,22]),fill:'none',stroke:css('--gold'),'stroke-width':1.2,'stroke-dasharray':'4 4',opacity:.7});
+[0,1,2,3].forEach(i=>{const p=pt(i,25);mk('line',{x1:C,y1:C,x2:p[0],y2:p[1],stroke:css('--ring')})});
+D.forEach(v=>mk('polygon',{points:poly(v),fill:'none',stroke:css('--gold'),'stroke-width':1.3,opacity:Math.max(.12,Math.min(.4,6/D.length)),'stroke-linejoin':'round'}));
+if(D.length){const a=avg();mk('polygon',{points:poly(a),fill:css('--goldf'),stroke:css('--gold'),'stroke-width':4.5,'stroke-linejoin':'round'});
+a.forEach((v,i)=>{const p=pt(i,v);mk('circle',{cx:p[0],cy:p[1],r:6.5,fill:css('--gold'),stroke:css('--card'),'stroke-width':2})})}
+const L=[[200,24,'middle'],[388,206,'end'],[200,392,'middle'],[12,206,'start']];
+NM.forEach((n,i)=>mk('text',{x:L[i][0],y:L[i][1],'text-anchor':L[i][2],'font-size':17,'font-weight':700,fill:css('--ink')},n))}
+const avg=()=>NM.map((_,i)=>D.reduce((s,v)=>s+v[i],0)/D.length);
+function stats(){
+$('cnt').textContent=fa(D.length);
+const ax=$('axes');ax.textContent='';
+if(!D.length){$('arch').textContent='';$('ins').textContent='هنوز داده‌ای وارد نشده است.';draw();$('list').textContent='';return}
+const a=avg();
+NM.forEach((n,i)=>{const col=D.map(v=>v[i]),mn=Math.min(...col),mx=Math.max(...col);
+const d=document.createElement('div');d.className='ax';
+const h=document.createElement('div');h.className='h';const b=document.createElement('b');b.textContent=n;const sp=document.createElement('span');sp.textContent=fa(a[i].toFixed(1));h.append(b,sp);
+const t=document.createElement('div');t.className='track';const r=document.createElement('i');r.className='range';r.style.right=(mn-6)/24*100+'%';r.style.width=Math.max(1,(mx-mn)/24*100)+'%';const m=document.createElement('i');m.className='avg';m.style.right=(a[i]-6)/24*100+'%';t.append(r,m);
+const s=document.createElement('div');s.className='small';s.textContent='دامنه: '+fa(mn)+' تا '+fa(mx);
+d.append(h,t,s);ax.appendChild(d)});
+const hi=Array(4).fill(0),lo=Array(4).fill(0);
+D.forEach(v=>{hi[v.indexOf(Math.max(...v))]++;lo[v.indexOf(Math.min(...v))]++});
+const ar=$('arch');ar.textContent='';
+hi.forEach((c,i)=>{const n=document.createElement('span');n.textContent=AR[i]+' ('+NM[i]+')';const k=document.createElement('b');k.textContent=fa(c)+' نفر';const bar=document.createElement('div');bar.className='bar';const f=document.createElement('i');f.style.width=(c/D.length*100)+'%';bar.appendChild(f);ar.append(n,k,bar)});
+const top=a.indexOf(Math.max(...a)),bot=a.indexOf(Math.min(...a));
+const spread=NM.map((_,i)=>Math.max(...D.map(v=>v[i]))-Math.min(...D.map(v=>v[i])));const wide=spread.indexOf(Math.max(...spread));
+const mostLow=lo.indexOf(Math.max(...lo));
+$('ins').textContent='قوی‌ترین محور اتاق «'+NM[top]+'» با میانگین '+fa(a[top].toFixed(1))+'؛ پایین‌ترین «'+NM[bot]+'» با '+fa(a[bot].toFixed(1))+'. بیشترین پراکندگی در «'+NM[wide]+'» است. بیشترین نفرات قدم هفت‌روزه‌شان را در «'+NM[mostLow]+'» برمی‌دارند ('+fa(lo[mostLow])+' نفر).';
+const li=$('list');li.textContent='';D.forEach((v,i)=>{const e=document.createElement('span');e.textContent=(i+1)+': '+v.join(' ');li.appendChild(e)});
+draw()}
+function parse(s){const t=s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).split(/[\s,،;]+/).filter(Boolean).map(Number);return t}
+function add(){const v=parse($('inp').value);const er=$('err');
+if(v.length!==4||v.some(x=>!Number.isInteger(x)||x<6||x>30)){er.textContent='چهار عدد صحیح بین ۶ تا ۳۰ لازم است.';return}
+er.textContent='';D.push(v);save();$('inp').value='';$('inp').focus();stats()}
+$('add').onclick=add;$('inp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+$('undo').onclick=()=>{D.pop();save();stats()};
+let armed=false;$('clr').onclick=()=>{if(!armed){armed=true;$('clr').textContent='مطمئنید؟ دوباره بزنید';setTimeout(()=>{armed=false;$('clr').textContent='پاک کردن همه'},3000)}else{D=[];save();armed=false;$('clr').textContent='پاک کردن همه';stats()}};
+$('mode').onclick=()=>{const on=document.body.classList.toggle('show');$('mode').textContent=on?'بازگشت به ورود داده':'حالت نمایش'};
+$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';$('theme').textContent=r.dataset.theme==='dark'?'پرده‌ی روشن':'پرده‌ی تیره';draw()};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+stats();
+</script>
+</body>
+</html>
